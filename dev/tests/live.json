@@ -1,0 +1,18 @@
+{
+  "url": "https://smhg.github.io/PoezenKleuren/index.html?debug",
+  "size": [1280, 800],
+  "steps": [
+    { "until": "navigator.serviceWorker.controller", "timeout": 30000 },
+    { "wait": 1500 },
+    { "eval": "caches.keys().then((k) => caches.open(k[0]).then((c) => c.keys()).then((r) => [k, r.length]))", "log": "stored for offline use" },
+    { "eval": "[document.querySelectorAll('.card').length, [...document.querySelectorAll('.card img')].filter((i) => !i.naturalWidth).length]", "log": "cards, broken thumbnails" },
+    { "shot": "live-gallery.png" },
+    { "eval": "location.hash = '#/poezensnoet'" },
+    { "until": "window.PK && PK.sess", "timeout": 10000 },
+    { "wait": 600 },
+    { "eval": "PK.fill(150); [PK.sess.done, PK.sess.total]", "log": "coloured" },
+    { "pinch": [450, 420, 3] },
+    { "wait": 600, "shot": "live-paint.png" },
+    { "eval": "fetch('manifest.webmanifest').then((r) => r.json()).then((m) => [m.name, m.display, m.icons.length])", "log": "manifest" }
+  ]
+}
