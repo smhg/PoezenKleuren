@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; background: #fff; } canvas { display: block; }</style>
+</head>
+<body>
+<script type="module">
+  // dev/thumb.html?id=<id>[&size=400]: the empty sheet without numbers, for the gallery.
+  // Used by dev/thumbs.mjs, which reads the picture out of the <pre> below.
+  import { prepare, paintAll, blank } from '../js/render.js';
+  const q = new URLSearchParams(location.search), size = +(q.get('size') || 400);
+  const P = prepare((await import(`../pics/${q.get('id')}.js`)).default);
+  P.lw *= 1.6;
+  const big = document.createElement('canvas');
+  big.width = big.height = size * 2;
+  const ctx = big.getContext('2d');
+  ctx.setTransform(size * 2 / 1000, 0, 0, size * 2 / 1000, 0, 0);
+  paintAll(ctx, P, blank(P), { numbers: false });
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(big, 0, 0, size, size);
+  document.body.appendChild(c);
+  const out = document.createElement('pre');
+  out.id = 'out'; out.hidden = true;
+  out.textContent = c.toDataURL('image/webp', 0.82);
+  document.body.appendChild(out);
+</script>
+</body>
+</html>

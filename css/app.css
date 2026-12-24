@@ -1,0 +1,161 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: ui-rounded, "Nunito", "Baloo 2", "Segoe UI", system-ui, sans-serif;
+  background: #f4efe6; color: #2b2a33;
+  overflow: hidden; overscroll-behavior: none; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+h1, h2, p { margin: 0; }
+[hidden] { display: none !important; }
+
+.screen { position: fixed; inset: 0; display: none; overflow: hidden; }
+.screen.on { display: flex; }
+
+/* ------------------------------------------------------------------ gallery */
+#gallery {
+  flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: max(18px, env(safe-area-inset-top)) 0 28px;
+}
+.top { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 max(28px, env(safe-area-inset-right)) 2px max(28px, env(safe-area-inset-left)); }
+.top h1 { font-size: 32px; line-height: 1.15; }
+.sub { font-size: 17px; color: #77706a; font-weight: 600; margin-top: 2px; }
+.langs { display: flex; background: #e6dfd1; border-radius: 999px; padding: 4px; flex: none; }
+.langs button { padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 15px; color: #77706a; }
+.langs button.on { background: #fff; color: #2b2a33; box-shadow: 0 1px 4px rgba(40, 30, 20, .18); }
+
+.shelf h2 { font-size: 20px; padding: 16px 28px 0; display: flex; align-items: center; gap: 10px; }
+.lvl { display: flex; gap: 4px; }
+.lvl i { width: 11px; height: 11px; border-radius: 50%; background: #e0d9cc; }
+.lvl i.on { background: #f58a1f; }
+.shelf .cards { display: flex; gap: 18px; overflow-x: auto; padding: 12px 28px 14px; scrollbar-width: none; }
+.shelf .cards::-webkit-scrollbar { display: none; }
+
+.card {
+  position: relative; flex: none; width: 212px; background: #fff; border-radius: 22px; padding: 12px 14px 14px; text-align: left;
+  box-shadow: 0 2px 10px rgba(40, 30, 20, .12); display: flex; flex-direction: column; gap: 6px;
+}
+.card:active { transform: scale(.97); }
+.card img { width: 100%; aspect-ratio: 1; display: block; border-radius: 10px; background: #fff; }
+.card .name { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .cnt { font-size: 14px; color: #77706a; font-weight: 600; }
+.card .prog { height: 6px; }
+.card .tick {
+  position: absolute; right: 8px; top: 8px; width: 38px; height: 38px; border-radius: 50%; background: #2fa866; color: #fff;
+  display: grid; place-items: center; font-size: 22px; font-weight: 800; box-shadow: 0 2px 6px rgba(40, 30, 20, .25);
+}
+
+.prog { height: 8px; border-radius: 4px; background: #e6dfd1; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: #2fa866; border-radius: 4px; transition: width .3s; }
+
+/* ----------------------------------------------------------------- colouring */
+#paint { flex-direction: row; }
+#stage { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; }
+.sheet {
+  position: absolute; left: 0; top: 0; width: 1000px; height: 1000px; transform-origin: 0 0; will-change: transform;
+  background: #fff; box-shadow: 0 2px 14px rgba(40, 30, 20, .18);
+}
+.cache { display: block; width: 1000px; height: 1000px; }
+.crisp { position: absolute; left: 0; top: 0; pointer-events: none; visibility: hidden; }
+.ping {
+  position: absolute; width: 0; height: 0; pointer-events: none; opacity: 0;
+}
+.ping::after {
+  content: ""; position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%;
+  border: 5px solid #e8453c; box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), inset 0 0 0 3px rgba(255, 255, 255, .9);
+}
+.ping.on { animation: ping 1.5s ease-out; }
+@keyframes ping {
+  0% { opacity: 0; transform: scale(2.2); }
+  25% { opacity: 1; transform: scale(1); }
+  45% { transform: scale(1.25); }
+  65% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+#rail {
+  width: 200px; flex: none; background: #fff; border-radius: 26px 0 0 26px; box-shadow: -4px 0 16px rgba(40, 30, 20, .12);
+  display: flex; flex-direction: column; z-index: 2;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+}
+.tools { display: flex; justify-content: space-between; padding: 14px 12px 6px; }
+.ib {
+  width: 40px; height: 40px; border-radius: 50%; background: #f4efe6; flex: none; display: grid; place-items: center;
+}
+.ib svg { width: 22px; height: 22px; stroke: #2b2a33; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ib:active { transform: scale(.92); }
+
+#pots {
+  flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 6px;
+  padding: 14px 16px; justify-items: center; align-content: start; scrollbar-width: none;
+}
+#pots::-webkit-scrollbar { display: none; }
+.pot {
+  position: relative; width: 64px; height: 64px; border-radius: 50%; background: var(--c); color: var(--t); flex: none;
+  display: grid; place-items: center; font-weight: 800; font-size: 24px;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .14), 0 2px 6px rgba(40, 30, 20, .22);
+  transition: transform .12s;
+}
+.pot.on { transform: scale(1.08); outline: 4px solid #2b2a33; outline-offset: 3px; }
+.pot .left {
+  position: absolute; right: -6px; top: -6px; min-width: 24px; height: 24px; border-radius: 12px; padding: 0 5px;
+  background: #fff; color: #2b2a33; font-size: 13px; font-weight: 700; display: grid; place-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+.pot.gone { transform: scale(0); opacity: 0; pointer-events: none; transition: transform .25s, opacity .25s; }
+.pot.no { animation: no .3s; }
+@keyframes no { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+/* many colours: three smaller pots in a row, so the whole paint box stays in view */
+#rail.many #pots { grid-template-columns: 1fr 1fr 1fr; gap: 12px 4px; padding: 14px 10px; }
+#rail.many .pot { width: 52px; height: 52px; font-size: 20px; }
+#rail.many .pot .left { min-width: 21px; height: 21px; font-size: 12px; right: -7px; top: -7px; }
+
+.foot { display: flex; align-items: center; gap: 10px; padding: 8px 16px 16px; }
+.foot b { font-size: 15px; min-width: 40px; }
+.foot .prog { flex: 1; }
+
+#msg {
+  position: absolute; left: 0; right: 200px; top: 50%; text-align: center; font-size: 22px; font-weight: 800; color: #77706a;
+  transform: translateY(-50%); pointer-events: none;
+}
+
+/* held upright: the paint box moves below the sheet */
+@media (orientation: portrait) {
+  #paint { flex-direction: column; }
+  #rail { width: auto; border-radius: 26px 26px 0 0; flex-direction: row; align-items: center; padding: 0 0 env(safe-area-inset-bottom) 0; box-shadow: 0 -4px 16px rgba(40, 30, 20, .12); }
+  .tools { display: grid; grid-template-columns: 40px 40px; gap: 8px; padding: 12px 4px 12px 14px; }
+  #pots, #rail.many #pots {
+    grid-template-columns: none; grid-template-rows: 1fr 1fr; grid-auto-flow: column; grid-auto-columns: 74px;
+    overflow-x: auto; overflow-y: hidden; gap: 12px 2px; align-content: center; padding: 14px 12px;
+  }
+  #rail.many #pots { grid-auto-columns: 62px; }
+  .foot { display: none; }
+  #msg { right: 0; }
+}
+
+/* ---------------------------------------------------------------- notes on top */
+.veil { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(43, 42, 51, .28); }
+#party { background: rgba(43, 42, 51, .12); }
+.note {
+  position: relative; background: #fff; border-radius: 28px; padding: 26px 30px; max-width: min(440px, 88vw); text-align: center;
+  box-shadow: 0 10px 40px rgba(40, 30, 20, .3); animation: pop .3s;
+}
+.note h2 { font-size: 26px; }
+.note p { margin-top: 8px; font-size: 17px; color: #77706a; font-weight: 600; }
+.note .row { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+.btn { padding: 13px 22px; border-radius: 999px; background: #f4efe6; font-weight: 800; font-size: 17px; }
+.btn.main { background: #2fa866; color: #fff; }
+.btn.warn { background: #e8453c; color: #fff; }
+.btn:active { transform: scale(.95); }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } }
+
+#confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#confetti i {
+  position: absolute; top: -24px; width: 14px; height: 20px; border-radius: 4px; background: var(--c);
+  animation: fall var(--d) linear var(--w) both;
+}
+@keyframes fall {
+  from { transform: translate3d(0, 0, 0) rotate(0); }
+  to { transform: translate3d(var(--x), 110vh, 0) rotate(var(--r)); }
+}

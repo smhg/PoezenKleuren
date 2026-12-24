@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Layout C: full screen with a colour fan</title>
+<link rel="stylesheet" href="demo.css">
+<style>
+  /* gallery: one big drawing at a time, swipe sideways like a colouring book */
+  :root { --cw: min(56vh, 68vw); }
+  #gallery { flex-direction: column; }
+  #gallery h1 { padding: 56px 28px 0; text-align: center; }
+  .car {
+    flex: 1; display: flex; align-items: center; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 0 calc(50vw - var(--cw) / 2); scrollbar-width: none;
+  }
+  .car::-webkit-scrollbar { display: none; }
+  .car .card { flex: none; width: var(--cw); scroll-snap-align: center; border-radius: 30px; padding: 18px 22px 20px; }
+  .car .meta { font-size: 22px; }
+  .car .cnt { font-size: 17px; }
+  .arrow { position: absolute; top: 50%; margin-top: -10px; z-index: 2; width: 64px; height: 64px; }
+  #prev { left: 18px; }
+  #next { right: 18px; }
+
+  /* colouring: the drawing takes the whole screen, colours fan out of the corner */
+  #paint.on { display: block; }
+  #paint .stage { position: absolute; inset: 0; }
+  #paint .ib { position: absolute; z-index: 3; top: 16px; }
+  #back { left: 16px; }
+  #fit { right: 16px; }
+  #paint .prog { position: absolute; left: 22px; bottom: 26px; width: 180px; height: 10px; z-index: 3; box-shadow: 0 0 0 4px rgba(255, 255, 255, .8); }
+  .veil { position: absolute; inset: 0; z-index: 3; display: none; }
+  .veil.on { display: block; }
+  .bubble {
+    position: absolute; right: 16px; bottom: 16px; width: 92px; height: 92px; border-radius: 50%; z-index: 5;
+    background: var(--c, #ccc); color: var(--t, #fff); border: 6px solid #fff; font-size: 36px; font-weight: 800;
+    display: grid; place-items: center; box-shadow: 0 4px 14px rgba(40, 30, 20, .3);
+  }
+  .bubble:active { transform: scale(.95); }
+  .bubble b {
+    position: absolute; right: -8px; top: -8px; min-width: 30px; height: 30px; border-radius: 15px; padding: 0 7px;
+    background: #2b2a33; color: #fff; font-size: 15px; display: grid; place-items: center;
+  }
+  .fan { position: absolute; right: 62px; bottom: 62px; width: 0; height: 0; z-index: 4; }
+  .fan::before {
+    content: ""; position: absolute; width: calc(var(--R) * 2); height: calc(var(--R) * 2); left: calc(var(--R) * -1); top: calc(var(--R) * -1);
+    border-radius: 50%; background: rgba(255, 255, 255, .92); box-shadow: 0 0 40px rgba(40, 30, 20, .22);
+    transform: scale(0); transition: transform .2s; pointer-events: none;
+  }
+  .fan.open::before { transform: scale(1); }
+  .fan .swatch {
+    position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; font-size: 22px;
+    transform: scale(.2); opacity: 0; pointer-events: none; transition: transform .2s, opacity .15s;
+  }
+  .fan.open .swatch { transform: translate(var(--x), var(--y)); opacity: 1; pointer-events: auto; }
+  .fan.open .swatch.on { transform: translate(var(--x), var(--y)) scale(1.1); }
+  .fan.open .swatch.done { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<section class="screen" id="gallery">
+  <h1 data-t="pick"></h1>
+  <div class="car" id="car"></div>
+  <button class="ib arrow" id="prev" data-icon="back"></button>
+  <button class="ib arrow" id="next" data-icon="next"></button>
+</section>
+
+<section class="screen" id="paint">
+  <div class="stage" id="stage"></div>
+  <button class="ib" id="back" data-icon="back"></button>
+  <button class="ib" id="fit" data-icon="fit"></button>
+  <div class="prog"><i id="bar"></i></div>
+  <div class="veil" id="veil"></div>
+  <div class="fan" id="fan"></div>
+  <button class="bubble" id="bubble"><span id="bnum"></span><b id="bleft"></b></button>
+</section>
+
+<script src="demo.js"></script>
+<script>
+  Demo.pill('c'); Demo.icons();
+  const car = document.getElementById('car');
+  Demo.drawings.forEach((d, i) => car.appendChild(Demo.card(i)));
+  const stepW = () => car.children[1].offsetLeft - car.children[0].offsetLeft;
+  document.getElementById('prev').onclick = () => car.scrollBy({ left: -stepW(), behavior: 'smooth' });
+  document.getElementById('next').onclick = () => car.scrollBy({ left: stepW(), behavior: 'smooth' });
+
+  const fan = document.getElementById('fan'), veil = document.getElementById('veil'), bubble = document.getElementById('bubble');
+  const setFan = on => { fan.classList.toggle('open', on); veil.classList.toggle('on', on); };
+  bubble.onclick = () => setFan(!fan.classList.contains('open'));
+  veil.onclick = () => setFan(false);
+
+  // Put the colour pots on quarter circles around the corner bubble.
+  function layoutFan() {
+    const sw = [...fan.querySelectorAll('.swatch')], n = sw.length;
+    const caps = [], radii = [];
+    let total = 0;
+    for (let k = 0; total < n; k++) {
+      const r = 112 + 74 * k, cap = Math.floor(Math.PI / 2 * r / 66) + 1;
+      radii.push(r); caps.push(cap); total += cap;
+    }
+    let i = 0;
+    caps.forEach((cap, k) => {
+      const rest = n - i, last = k === caps.length - 1;
+      const m = last ? rest : Math.min(cap, Math.round(n * cap / total));
+      for (let j = 0; j < m; j++) {
+        const th = Math.PI + (m === 1 ? Math.PI / 4 : Math.PI / 2 * j / (m - 1));
+        sw[i + j].style.setProperty('--x', (radii[k] * Math.cos(th)).toFixed(1) + 'px');
+        sw[i + j].style.setProperty('--y', (radii[k] * Math.sin(th)).toFixed(1) + 'px');
+      }
+      i += m;
+    });
+    fan.style.setProperty('--R', (radii[radii.length - 1] + 54) + 'px');
+  }
+
+  let s = null;
+  Demo.route({
+    paint(id) {
+      setFan(false);
+      s = Demo.open(id, {
+        stage: document.getElementById('stage'),
+        palette: fan,
+        inset: { t: 16, r: 16, b: 16, l: 16 },
+        onProgress: (d, t) => { document.getElementById('bar').style.width = (100 * d / t) + '%'; },
+        onPalette: layoutFan,
+        onSelect: (c, color, text, left, byUser) => {
+          bubble.style.setProperty('--c', c < 0 ? '#2fa866' : color);
+          bubble.style.setProperty('--t', c < 0 ? '#fff' : text);
+          document.getElementById('bnum').textContent = c < 0 ? '\u2713' : c + 1;
+          document.getElementById('bleft').textContent = left;
+          document.getElementById('bleft').style.display = c < 0 ? 'none' : '';
+          if (byUser) setFan(false);
+        }
+      });
+      layoutFan();
+      if (Demo.qs.get('fan')) setFan(true);
+    }
+  });
+  document.getElementById('back').onclick = () => { location.hash = ''; };
+  document.getElementById('fit').onclick = () => s && s.fit();
+</script>
+</body>
+</html>

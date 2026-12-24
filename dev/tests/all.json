@@ -1,0 +1,19 @@
+{
+  "url": "index.html?debug",
+  "size": [1280, 800],
+  "steps": [
+    { "wait": 800, "shot": "a-gallery.png" },
+    { "eval": "(async () => { const out = []; const ids = [...document.querySelectorAll('.card')].length; const { PICS } = await import('./pics/index.js'); for (const p of PICS) { location.hash = '#/' + p.id; for (let i = 0; i < 80 && !(PK.sess && PK.sess.total === p.fields); i++) await new Promise((r) => setTimeout(r, 100)); if (!PK.sess) { out.push(p.id + ': did not open'); continue; } const pots = document.querySelectorAll('.pot').length; const b = PK.sess.bench(); PK.fill(100000); out.push(`${p.id}: ${PK.sess.done}/${PK.sess.total} coloured, ${pots} pots, party ${!document.getElementById('party').hidden}, paint ms ${b.join(' / ')}`); await new Promise((r) => setTimeout(r, 150)); } return [ids + ' cards', ...out]; })()", "log": "every picture" },
+    { "wait": 400, "shot": "a-last-done.png" },
+    { "eval": "location.hash = ''" },
+    { "wait": 700, "shot": "a-gallery-done.png" },
+    { "eval": "document.getElementById('gallery').scrollTo(0, 2000)" },
+    { "wait": 300, "shot": "a-gallery-done2.png" },
+    { "eval": "location.hash = '#/poes-maan'" },
+    { "wait": 1500 },
+    { "eval": "document.getElementById('again').click(); document.getElementById('ask-yes').click(); [PK.sess.done, document.querySelectorAll('.pot').length]", "log": "start again" },
+    { "wait": 500, "shot": "a-maan.png" },
+    { "pinch": [450, 420, 3.5] },
+    { "wait": 500, "shot": "a-maan-zoom.png" }
+  ]
+}

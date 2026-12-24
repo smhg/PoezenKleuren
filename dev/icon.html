@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; height: 100%; background: #2aa6a0; } svg { display: block; width: 100vw; height: 100vh; }</style>
+</head>
+<body>
+<!-- The app icon: a half-coloured cat on a colouring sheet.
+     sh dev/shot.sh "dev/icon.html" icons/icon-512.png 512 512        (also 192 192)
+     sh dev/shot.sh "dev/icon.html?maskable=1" icons/icon-maskable-512.png 512 512 -->
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" fill="#2aa6a0"/>
+  <g id="art" stroke="#2b2a33" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+    <!-- ears -->
+    <path d="M96 250 L104 78 L236 168 Z" fill="#f2a24b"/>
+    <path d="M128 212 L132 128 L196 172 Z" fill="#f5a3b5" stroke-width="9"/>
+    <path d="M416 250 L408 78 L276 168 Z" fill="#fff"/>
+    <path d="M384 212 L380 128 L316 172 Z" fill="#fff" stroke-width="9"/>
+    <!-- head: left half coloured, right half still to do -->
+    <ellipse cx="256" cy="296" rx="178" ry="150" fill="#fff"/>
+    <path d="M256 146 A178 150 0 0 0 256 446 Z" fill="#f2a24b"/>
+    <!-- forehead -->
+    <path d="M256 160 L292 214 L256 262 L220 214 Z" fill="#f6cf45" stroke-width="9"/>
+    <!-- cheeks -->
+    <circle cx="150" cy="340" r="30" fill="#f5a3b5" stroke-width="9"/>
+    <circle cx="362" cy="340" r="30" fill="#fff" stroke-width="9"/>
+    <!-- eyes -->
+    <ellipse cx="190" cy="282" rx="30" ry="36" fill="#7cc46a" stroke-width="9"/>
+    <ellipse cx="322" cy="282" rx="30" ry="36" fill="#fff" stroke-width="9"/>
+    <ellipse cx="190" cy="284" rx="10" ry="26" fill="#2b2a33" stroke="none"/>
+    <ellipse cx="322" cy="284" rx="10" ry="26" fill="#2b2a33" stroke="none"/>
+    <circle cx="182" cy="268" r="7" fill="#fff" stroke="none"/>
+    <circle cx="314" cy="268" r="7" fill="#fff" stroke="none"/>
+    <!-- nose and mouth -->
+    <path d="M236 338 L276 338 L256 362 Z" fill="#e0607e" stroke-width="9"/>
+    <path d="M256 362 V380 M222 388 Q240 404 256 380 Q272 404 290 388" fill="none" stroke-width="9"/>
+  </g>
+  <g font-family="ui-rounded, Nunito, 'Segoe UI', system-ui, sans-serif" font-weight="800" fill="#4a4854" text-anchor="middle" id="nums">
+    <text x="360" y="186" font-size="30">1</text>
+    <text x="362" y="353" font-size="34">2</text>
+    <text x="398" y="290" font-size="38">3</text>
+  </g>
+</svg>
+<script>
+  // maskable icons are cropped to a circle or squircle by the tablet: keep the cat inside the middle 72%
+  if (new URLSearchParams(location.search).has('maskable')) {
+    for (const id of ['art', 'nums']) document.getElementById(id).setAttribute('transform', 'translate(256 256) scale(0.72) translate(-256 -262)');
+  }
+</script>
+</body>
+</html>

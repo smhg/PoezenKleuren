@@ -1,0 +1,14 @@
+{
+  "url": "index.html?debug#/proef",
+  "size": [1280, 800],
+  "steps": [
+    { "until": "window.PK && PK.sess", "timeout": 8000 },
+    { "wait": 600 },
+    { "eval": "PK.sess.bench()", "log": "fit zoom [sheet, sharp, one field] ms" },
+    { "eval": "PK.sess.bench()", "log": "again" },
+    { "pinch": [450, 380, 3.2] },
+    { "wait": 500 },
+    { "eval": "PK.sess.bench()", "log": "zoomed in [sheet, sharp, one field] ms" },
+    { "eval": "(() => { const t = performance.now(); PK.pick(7); const a = performance.now() - t; const u = performance.now(); PK.pick(3); return [a, performance.now() - u].map(Math.round); })()", "log": "choose a colour with many fields, with few fields ms" }
+  ]
+}

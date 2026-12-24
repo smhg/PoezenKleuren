@@ -1,0 +1,83 @@
+/* Shared look for the three layout mockups: only the arrangement differs per page. */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: ui-rounded, "Nunito", "Baloo 2", "Segoe UI", system-ui, sans-serif;
+  background: #f4efe6; color: #2b2a33;
+  overflow: hidden; user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+}
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+h1 { margin: 0; font-size: 30px; }
+h2 { margin: 0; font-size: 20px; }
+
+.screen { position: fixed; inset: 0; display: none; overflow: hidden; }
+.screen.on { display: flex; }
+
+/* round icon button */
+.ib {
+  width: 54px; height: 54px; border-radius: 50%; background: #fff; flex: none;
+  box-shadow: 0 2px 8px rgba(40, 30, 20, .16); display: grid; place-items: center;
+}
+.ib svg { width: 26px; height: 26px; stroke: #2b2a33; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ib:active { transform: scale(.94); }
+
+/* the drawing */
+.stage { position: relative; touch-action: none; overflow: hidden; }
+.dsvg { width: 100%; height: 100%; display: block; touch-action: none; }
+.dsvg .r { fill: #fff; stroke: #2b2a33; stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dsvg .r.hl { fill: #cfd6e2; }
+.dsvg .r.f { stroke: rgba(43, 42, 51, .28); }
+.dsvg .n { font-weight: 700; fill: #2b2a33; text-anchor: middle; dominant-baseline: central; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+.dsvg .n.f { display: none; }
+.dsvg .n.no { animation: no .35s; }
+@keyframes no { 50% { transform: scale(1.7); fill: #e8453c; } }
+
+.done-banner {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none;
+  background: #fff; border-radius: 28px; padding: 18px 30px; font-size: 26px; font-weight: 800;
+  box-shadow: 0 8px 30px rgba(40, 30, 20, .25); transition: transform .3s, opacity .3s;
+}
+.done-banner.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* a colour pot */
+.swatch {
+  position: relative; width: 64px; height: 64px; border-radius: 50%; background: var(--c); color: var(--t); flex: none;
+  display: grid; place-items: center; font-weight: 800; font-size: 24px;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .14), 0 2px 6px rgba(40, 30, 20, .22);
+  transition: transform .12s;
+}
+.swatch.on { transform: scale(1.1); outline: 4px solid #2b2a33; outline-offset: 3px; }
+.swatch .left {
+  position: absolute; right: -5px; top: -5px; min-width: 24px; height: 24px; border-radius: 12px; padding: 0 5px;
+  background: #fff; color: #2b2a33; font-size: 13px; font-weight: 700; display: grid; place-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+/* used up: shrinks away, then the mockup removes it */
+.swatch.done { transform: scale(0); opacity: 0; pointer-events: none; transition: transform .25s, opacity .25s; }
+
+/* progress line */
+.prog { height: 8px; border-radius: 4px; background: #e6dfd1; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: #2fa866; border-radius: 4px; transition: width .3s; }
+
+/* a drawing in the gallery */
+.card {
+  background: #fff; border-radius: 22px; padding: 12px 14px 14px; text-align: left;
+  box-shadow: 0 2px 10px rgba(40, 30, 20, .12); display: flex; flex-direction: column; gap: 6px;
+}
+.card:active { transform: scale(.97); }
+.thumb { width: 100%; aspect-ratio: 1; display: block; }
+.thumb path { fill: #fff; stroke: #2b2a33; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.meta { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 17px; }
+.cnt { font-size: 14px; color: #77706a; font-weight: 600; }
+.lvl { display: flex; gap: 4px; }
+.lvl i { width: 11px; height: 11px; border-radius: 50%; background: #e0d9cc; }
+.lvl i.on { background: #f58a1f; }
+
+/* mockup switcher, not part of the game */
+.pill {
+  position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 99;
+  background: rgba(43, 42, 51, .9); border-radius: 999px; padding: 4px; display: flex; gap: 2px; align-items: center; font-size: 13px; font-weight: 700;
+}
+.pill a { color: #fff; text-decoration: none; padding: 5px 11px; border-radius: 999px; }
+.pill a.on { background: #fff; color: #2b2a33; }
+.pill .sep { width: 1px; height: 16px; background: rgba(255, 255, 255, .35); margin: 0 4px; }

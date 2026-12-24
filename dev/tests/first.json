@@ -1,0 +1,30 @@
+{
+  "url": "index.html?debug",
+  "size": [1280, 800],
+  "steps": [
+    { "wait": 800, "shot": "t-gallery.png" },
+    { "eval": "location.hash = '#/proef'" },
+    { "until": "window.PK && PK.sess", "timeout": 8000 },
+    { "wait": 700, "shot": "t-open.png" },
+    { "eval": "PK.fill(70)" },
+    { "wait": 400, "shot": "t-filled.png" },
+    { "pinch": [450, 380, 3.2] },
+    { "wait": 500, "shot": "t-zoom.png" },
+    { "drag": [600, 500, 350, 300] },
+    { "wait": 500, "shot": "t-drag.png" },
+    { "eval": "JSON.stringify([PK.sess.view.s, PK.sess.view.x, PK.sess.view.y, PK.sess.sel, PK.sess.done])", "log": "view" },
+    { "clickSel": "#hint" },
+    { "wait": 1300, "shot": "t-hint.png" },
+    { "eval": "(() => { const v = PK.sess.view, r = document.getElementById('stage').getBoundingClientRect(); const before = PK.sess.done; return before; })()", "log": "done before tap" },
+    { "tap": [540, 400] },
+    { "wait": 300 },
+    { "eval": "PK.sess.done", "log": "done after tap" },
+    { "shot": "t-tap.png" },
+    { "clickSel": "#fit" },
+    { "wait": 700 },
+    { "clickSel": "#back" },
+    { "wait": 700, "shot": "t-back.png" },
+    { "eval": "document.querySelector('[data-lang=hu]').click()" },
+    { "wait": 300, "shot": "t-hu.png" }
+  ]
+}

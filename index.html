@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Poezen Kleuren</title>
+  <meta name="description" content="Kleuren op nummer met poezen: zoom in, kies een kleur en vul de vakjes.">
+  <meta name="theme-color" content="#f4efe6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- the gallery: one shelf per level -->
+  <main id="gallery" class="screen">
+    <header class="top">
+      <div>
+        <h1>Poezen Kleuren</h1>
+        <p class="sub" data-t="pick"></p>
+      </div>
+      <div class="langs"><button data-lang="nl">NL</button><button data-lang="hu">HU</button></div>
+    </header>
+    <div id="shelves"></div>
+  </main>
+
+  <!-- colouring: the sheet on the left, the paint box on the right -->
+  <main id="paint" class="screen">
+    <div id="stage"></div>
+    <aside id="rail">
+      <div class="tools">
+        <button class="ib" id="back" aria-label="back"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg></button>
+        <button class="ib" id="fit" aria-label="fit"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="ib" id="hint" aria-label="find"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
+        <button class="ib" id="again" aria-label="again"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg></button>
+      </div>
+      <div id="pots"></div>
+      <div class="foot"><b id="pct">0%</b><div class="prog"><i id="bar"></i></div></div>
+    </aside>
+    <div id="msg" hidden></div>
+
+    <div id="party" class="veil" hidden>
+      <div id="confetti"></div>
+      <div class="note">
+        <h2 data-t="done"></h2>
+        <div class="row"><button class="btn" id="party-look" data-t="look"></button><button class="btn main" id="party-other" data-t="other"></button></div>
+      </div>
+    </div>
+    <div id="ask" class="veil" hidden>
+      <div class="note">
+        <h2 data-t="again"></h2>
+        <p data-t="againText"></p>
+        <div class="row"><button class="btn" id="ask-no" data-t="no"></button><button class="btn warn" id="ask-yes" data-t="yes"></button></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

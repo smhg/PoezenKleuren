@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Picture preview</title>
+<style>
+  html, body { margin: 0; background: #f4efe6; }
+  body { display: flex; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<script type="module">
+  // dev/preview.html?id=<id>&mode=both|color|numbers|lines|half[&zoom=3&cx=500&cy=400][&size=1000][&sel=4]
+  //   both     finished picture left, numbered sheet right (window 2000 x 1000)
+  //   color    the finished picture         numbers  the sheet as the player first sees it
+  //   lines    the sheet without numbers    half     every other field coloured
+  //   zoom, cx, cy: look closer at one place.   sel: mark the fields of that colour number.
+  import { prepare, paintAll, blank, finished } from '../js/render.js';
+  const q = new URLSearchParams(location.search);
+  const data = (await import(`../pics/${q.get('id')}.js`)).default;
+  const P = prepare(data);
+  const size = +(q.get('size') || 1000), zoom = +(q.get('zoom') || 1), cx = +(q.get('cx') || 500), cy = +(q.get('cy') || 500);
+  const mode = q.get('mode') || 'both';
+
+  function sheet(kind) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d'), s = size / 1000 * zoom;
+    ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, size, size);
+    ctx.setTransform(s, 0, 0, s, size / 2 - cx * s, size / 2 - cy * s);
+    let st = blank(P);
+    if (kind === 'color') st = finished(P);
+    if (kind === 'half') P.fields.forEach((k, i) => { if (i % 2) st.filled[k] = 1; });
+    if (q.get('sel')) st.sel = +q.get('sel') - 1;
+    paintAll(ctx, P, st, { numbers: kind !== 'lines' && kind !== 'color' });
+    document.body.appendChild(c);
+  }
+  if (mode === 'both') { sheet('color'); sheet('numbers'); } else sheet(mode);
+  document.title = 'ready';
+</script>
+</body>
+</html>
